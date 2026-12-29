@@ -41,7 +41,7 @@ function Content() {
     </div>
     <h2>Last Room</h2>
     <div className="table"><table><thead><tr><th>Room Name</th><th>Room Code</th><th>Role</th><th>Members</th><th>Action</th></tr></thead>
-      <tbody>{rows.map(({ role, rooms: r }) => <tr key={r.code}><td>{r.name}</td><td>{r.code}</td><td>{role}</td><td>{r.room_members[0].count} Orang</td><td><a className="act-open" href={`/room/${r.id}`}>Buka</a>{role === 'admin' && <> <button type="button" className="act-del" onClick={() => hapus(r)}>| Hapus</button></>}</td></tr>)}</tbody></table></div>
+      <tbody>{rows.map(({ role, rooms: r }) => <tr key={r.code}><td>{r.name}</td><td>{r.code}</td><td>{role}</td><td>{r.room_members[0].count} Orang</td><td><a className="act-open" href={`/room/${r.id}`}>Buka</a>{role === 'admin' && <> <button type="button" className="act-del" onClick={() => hapus(r)}>Hapus</button></>}</td></tr>)}</tbody></table></div>
   </>);
 }
 export default function Home() { return <Dash page="home"><Content /></Dash>; }
