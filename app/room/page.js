@@ -38,7 +38,7 @@ function Rooms() {
           <a className="card row" key={r.id} href={`/room/${r.id}`}>
             <b>{r.name}</b>
             <span>Kode: {r.code}</span>
-            <span className="tag">{role}</span>
+            {role !== 'student' && <span className="tag">{role}</span>}
             {showDelete && (
               <button type="button" onClick={(e) => removeRoom(e, r.id)}>
                 Hapus
