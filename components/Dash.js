@@ -27,7 +27,19 @@ export default function Dash({ page, head, children }) {
       <img src="/assets/images/logo.png" alt="" /><p className="brand">Exam Test</p>
       {link('home', '/home', 'Home')}{link('ujian', '/ujian', 'Ujian')}{link('room', '/room', 'My Room')}{user.admin && link('anggota', '/anggota', 'Anggota')}
       {link('set', '/pengaturan', 'Pengaturan')}{link('help', '/bantuan', 'Bantuan')}
-      <button className="exit" onClick={exit}>Exit</button>
+      <button className="exit" onClick={exit} aria-label="Exit">
+            <img
+              src="/assets/images/image.png"
+              alt="Exit"
+              style={{
+                width: "auto",
+                height: "130px",
+                maxWidth: "140px",
+                objectFit: "contain",
+                display: "block",
+              }}
+            />
+          </button>
     </nav>
     <div>
       <header className="top">{head}<span className="ava">{user.name.slice(0, 2).toUpperCase()}</span>{user.name}</header>
