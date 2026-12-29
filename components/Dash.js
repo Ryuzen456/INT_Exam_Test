@@ -21,7 +21,7 @@ export default function Dash({ page, head, children }) {
   }, [router]);
   if (!user) return <p style={{ padding: 24 }}>Memuat…</p>;
   const link = (id, href, text) => <a href={href} className={page === id ? 'on' : undefined}>{text}</a>;
-  async function exit() { await db().auth.signOut(); router.push('/login'); }
+ async function exit() { if (!confirm('Yakin mau keluar dari akun?')) return; await db().auth.signOut(); router.push('/login'); }
   return (<User.Provider value={user}><div className="dash">
     <nav className="side">
       <img src="/assets/images/logo.png" alt="" /><p className="brand">Exam Test</p>
