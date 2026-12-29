@@ -629,6 +629,12 @@ th{background:#e5ebf3;font-weight:500}
 .stack { display: grid; gap: 10px; }
 .stack input:not([type=radio]), .stack textarea, .stack select { font: inherit; padding: 10px; }
 a.card { color: inherit; text-decoration: none; }
+.act { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+.act-open { color: #16a34a; text-decoration: none; }
+.act-open:hover { text-decoration: underline; }
+.act-del { color: #dc2626; cursor: pointer; }
+.act-del:hover { text-decoration: underline; }
+
 
 .side .exit {
   display: flex;
