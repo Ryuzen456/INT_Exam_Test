@@ -31,7 +31,6 @@ export default function Dash({ page, head, children }) {
     </a>
   );
   async function exit() {
-    if (!window.confirm("Apakah Anda yakin ingin keluar?")) return;
     await db().auth.signOut();
     router.push("/login");
   }
@@ -44,20 +43,11 @@ export default function Dash({ page, head, children }) {
           {link("home", "/home", "Home")}
           {link("ujian", "/ujian", "Ujian")}
           {link("room", "/room", "My Room")}
+          {link("anggota", "/anggota", "Anggota")}
           {link("set", "/pengaturan", "Pengaturan")}
           {link("help", "/bantuan", "Bantuan")}
-          <button className="exit" onClick={exit} aria-label="Exit">
-            <img
-              src="/assets/images/image.png"
-              alt="Exit"
-              style={{
-                width: "auto",
-                height: "130px",
-                maxWidth: "140px",
-                objectFit: "contain",
-                display: "block",
-              }}
-            />
+          <button className="exit" onClick={exit}>
+            Exit
           </button>
         </nav>
         <div>
