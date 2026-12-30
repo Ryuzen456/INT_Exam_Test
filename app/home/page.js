@@ -12,8 +12,8 @@ function Content() {
     const allRooms = await run(
       db()
         .from('rooms')
-        .select('id, name, code, created_at')
-        .order('created_at', { ascending: false })
+        .select('id, name, code')
+        .order('name', { ascending: true })
     );
     if (Array.isArray(allRooms)) {
       setRooms(allRooms);
