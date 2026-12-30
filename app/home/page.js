@@ -5,30 +5,46 @@ import { db, run, values } from '../../lib/db';
 
 function Content() {
   const { id } = useUser();
-  const [rows, setRows] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [membershipMap, setMembershipMap] = useState({});
 
   const load = useCallback(async () => {
-    const data = await run(
+    const allRooms = await run(
+      db()
+        .from('rooms')
+        .select('id, name, code, created_at')
+        .order('created_at', { ascending: false })
+    );
+    if (Array.isArray(allRooms)) {
+      setRooms(allRooms);
+    }
+
+    if (!id) {
+      setMembershipMap({});
+      return;
+    }
+
+    const myMemberships = await run(
       db()
         .from('room_members')
-        .select('role, rooms(id, name, code, room_members(count))')
+        .select('room_id, role')
         .eq('user_id', id)
     );
-    if (data) setRows(data);
+
+    if (Array.isArray(myMemberships)) {
+      const map = {};
+      for (const m of myMemberships) {
+        map[m.room_id] = m.role;
+      }
+      setMembershipMap(map);
+    }
   }, [id]);
 
   useEffect(() => {
     load();
-    // room baru muncul sendiri tanpa refresh
-    const t = setInterval(async () => {
-      const { data } = await db()
-        .from('room_members')
-        .select('role, rooms(id, name, code, room_members(count))')
-        .eq('user_id', id);
-      if (data) setRows(data);
-    }, 4000);
+    const t = setInterval(load, 4000);
     return () => clearInterval(t);
-  }, [load, id]);
+  }, [load]);
 
   async function hapus(r) {
     if (
@@ -50,13 +66,23 @@ function Content() {
     }
   }
 
+  async function joinByCode(code) {
+    const clean = (code || '').trim();
+    if (!clean) return;
+    const roomId = await run(db().rpc('join_room', { room_code: clean }));
+    if (roomId) {
+      await load();
+    }
+  }
+
   async function join(e) {
     e.preventDefault();
     const form = e.currentTarget;
     const { code } = values(e);
-    if (await run(db().rpc('join_room', { room_code: code }))) {
+    const roomId = await run(db().rpc('join_room', { room_code: code }));
+    if (roomId) {
       form.reset();
-      load();
+      await load();
     }
   }
 
@@ -90,44 +116,63 @@ function Content() {
           </form>
         </section>
       </div>
-      <h2>Last Room</h2>
+      <h2>Semua Room</h2>
       <div className="table">
         <table>
           <thead>
             <tr>
               <th>Room Name</th>
               <th>Room Code</th>
-              <th>Role</th>
-              <th>Members</th>
+              <th>Status / Role</th>
               <th>Action</th>
             </tr>
           </thead>
           <tbody>
-            {rows.map(({ role, rooms: r }) => (
-              <tr key={r.code}>
-                <td>{r.name}</td>
-                <td>{r.code}</td>
-                <td>{role === 'student' ? '-' : role}</td>
-                <td>{r.room_members[0].count} Orang</td>
-                <td>
-                  <a className="act-open" href={`/room/${r.id}`}>
-                    Buka
-                  </a>
-                  {role === 'admin' && (
-                    <>
-                      {' '}
+            {rooms.map((r) => {
+              const role = membershipMap[r.id] || null;
+              const isMember = Boolean(role);
+
+              return (
+                <tr key={r.id}>
+                  <td>{r.name}</td>
+                  <td>{r.code}</td>
+                  <td>
+                    {!isMember
+                      ? 'Belum join'
+                      : role === 'student'
+                      ? 'student'
+                      : role}
+                  </td>
+                  <td>
+                    {isMember ? (
+                      <a className="act-open" href={`/room/${r.id}`}>
+                        Buka
+                      </a>
+                    ) : (
                       <button
                         type="button"
-                        className="act-del"
-                        onClick={() => hapus(r)}
+                        className="act-open"
+                        onClick={() => joinByCode(r.code)}
                       >
-                        Hapus
+                        Gabung
                       </button>
-                    </>
-                  )}
-                </td>
-              </tr>
-            ))}
+                    )}
+                    {role === 'admin' && (
+                      <>
+                        {' '}
+                        <button
+                          type="button"
+                          className="act-del"
+                          onClick={() => hapus(r)}
+                        >
+                          Hapus
+                        </button>
+                      </>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
