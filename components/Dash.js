@@ -72,11 +72,14 @@ export default function Dash({ page, head, children }) {
   );
 
   async function exit() {
-    if (!confirm('Yakin mau keluar dari akun?')) return;
-    await db().auth.signOut();
-    router.replace('/login');
+  if (!confirm('Yakin mau keluar dari akun?')) return;
+  try {
+    await db().auth.signOut({ scope: 'local' });
+  } catch {
+    // abaikan error transisi saat keluar
   }
-
+  window.location.replace('/login');
+}
   return (
     <User.Provider value={user}>
       <div className="dash">
